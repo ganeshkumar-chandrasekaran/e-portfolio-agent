@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Agentic AI website (Gemini, OpenAI or Claude) that builds an e-portfolio from GitHub projects and a resume.",
+  "scripts": {
+    "start": "node serve.mjs 8000",
+    "test": "node tests/test-providers.mjs && node tests/test-agent.mjs"
+  }
+}
