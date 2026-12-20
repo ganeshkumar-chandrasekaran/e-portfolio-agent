@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Agentic AI website (Gemini, OpenAI or Claude) that builds an e-portfolio from GitHub projects and a resume.",
   "scripts": {
-    "start": "node serve.mjs 8000",
+    "start": "node serve.mjs 8000 --open",
     "test": "node tests/test-providers.mjs && node tests/test-agent.mjs"
   }
 }

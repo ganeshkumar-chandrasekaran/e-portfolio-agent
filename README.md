@@ -92,14 +92,44 @@ Taken from a demo run on real GitHub data.
 
 ## Run it
 
-ES modules don't load from `file://`, so serve the folder over HTTP:
+### Option A: use it online (nothing to install)
 
-- **macOS:** double-click `Start Website.command` (it starts the server and opens the page), or
-- **any OS:** `npm start` (runs `node serve.mjs`, no dependencies) or `python3 -m http.server 8000`
+Open **https://ganeshkumar-chandrasekaran.github.io/e-portfolio-agent/**
 
-Then open http://localhost:8000.
+### Option B: run it on your computer
 
-**Or use it online:** it's hosted on GitHub Pages at https://ganeshkumar-chandrasekaran.github.io/e-portfolio-agent/. To host your own copy, fork the repo and turn on **Settings → Pages → Deploy from a branch → main / (root)**.
+**You need:** [Node.js](https://nodejs.org) (the LTS version) and [Git](https://git-scm.com/downloads). No `npm install` is needed: the project has no dependencies.
+
+**1. Get the code**
+
+```bash
+git clone https://github.com/ganeshkumar-chandrasekaran/e-portfolio-agent.git
+cd e-portfolio-agent
+```
+
+No Git? On the repository page click **Code → Download ZIP** and unzip it.
+
+**2. Start it**
+
+| System | What to do |
+|---|---|
+| **macOS** | In Finder, open the `e-portfolio-agent` folder and double-click **`Start Website.command`**. |
+| **Windows** | In File Explorer, open the `e-portfolio-agent` folder and double-click **`Start Website.bat`**. |
+| **Any system (terminal)** | In the project folder run `npm start` (same as `node serve.mjs 8000 --open`). |
+
+A terminal window opens, starts a small local server and opens **http://localhost:8000** in your browser. **Keep that window open** while you use the site; close it (or press `Ctrl+C`) to stop.
+
+**If something goes wrong**
+
+- **macOS says the file "can't be opened" or is from an unidentified developer** (usually after downloading the ZIP): right-click `Start Website.command` → **Open** → **Open**. If it says you don't have permission, run `chmod +x "Start Website.command"` once in Terminal in that folder.
+- **Windows shows "Windows protected your PC"**: click **More info → Run anyway**.
+- **"Node.js is not installed"**: install the LTS version from [nodejs.org](https://nodejs.org), then start again.
+- **"Port 8000 is already in use"**: the site is probably already running, so just open http://localhost:8000. To use another port: `node serve.mjs 8080 --open`.
+- Opening `index.html` directly by double-clicking it won't work: browsers block the page's JavaScript modules on `file://`, which is why the small server is needed. (`python3 -m http.server 8000` also works.)
+
+### Option C: host your own copy on GitHub Pages
+
+Fork the repository, then in your fork go to **Settings → Pages → Deploy from a branch → `main` / `(root)` → Save**. After a minute it's live at `https://<your-username>.github.io/e-portfolio-agent/`.
 
 ## Use
 
@@ -131,7 +161,8 @@ Then open http://localhost:8000.
 | `tools.js` | The 7 tools, their schemas, LinkedIn URL normalising and export parsing |
 | `portfolio-template.js` | The e-portfolio page design |
 | `log.js` | Turns the run into a Markdown log |
-| `serve.mjs`, `Start Website.command` | Tiny local web server and a double-click launcher |
+| `serve.mjs` | Tiny local web server with no dependencies (`--open` opens the browser) |
+| `Start Website.command`, `Start Website.bat` | Double-click launchers for macOS and Windows |
 | `lib/` | [pdf.js](https://mozilla.github.io/pdf.js/) for reading PDF resumes |
 | `tests/test-agent.mjs` | Runs the real tools against GitHub with a scripted fake LLM |
 | `tests/test-providers.mjs` | Checks the Gemini, OpenAI and Claude request/response formats with scripted fakes |
