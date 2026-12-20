@@ -357,6 +357,89 @@ function askUserToPickRepos({ repos, suggested, message }) {
 
 // ---------- Views: Agent (reasoning chain) and E-portfolio ----------
 
+// ---------- Example run (no API key needed) ----------
+// Replays a recorded run from demo/demo-run.js through the same rendering as a live run.
+// No LLM is called and no key is used; the chain says so at the top.
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let replaying = false;
+
+function renderReplayPicker(repos, suggested, message, selected) {
+  const item = addStep('picker', '👤 Your turn: choose repositories', `${message}\n(In this example run the user kept the suggested repositories.)`);
+  const list = document.createElement('div');
+  for (const repo of repos) {
+    const row = document.createElement('label');
+    row.className = 'repo';
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: selected.includes(repo.name), disabled: true });
+    const text = document.createElement('span');
+    text.textContent = `${repo.name} `;
+    const meta = document.createElement('small');
+    meta.textContent = `${repo.language} · ${repo.stars}★ · pushed ${repo.last_push}${repo.description ? ' · ' + repo.description : ''}`;
+    text.append(meta);
+    row.append(box, text);
+    list.append(row);
+  }
+  item.append(list);
+  item.scrollIntoView({ block: 'nearest' });
+}
+
+async function watchExampleRun() {
+  // Don't start while a live run or another replay is going on.
+  if (replaying || $('run').disabled) return;
+  replaying = true;
+  stopRequested = false;
+  ['run', 'watchDemo', 'copyLog', 'downloadLog'].forEach((id) => { $(id).disabled = true; });
+  $('stop').disabled = false;
+  $('tabPortfolio').disabled = true;
+  $('readyDot').hidden = true;
+  lastPortfolio = null;
+  events = [];
+  showView('agentView');
+  $('chain').innerHTML = '';
+
+  try {
+    const { default: demo } = await import('./demo/demo-run.js');
+    addStep('demo-banner', '▶ Example run (replay)',
+      `An example run replayed step by step, built on ${demo.recordedOn} from real GitHub data. No LLM is called and no API key is used. `
+      + 'To build your own portfolio, add a key in Settings and click Run agent.');
+
+    let repos = [];
+    let pickerRequest = { suggested: [], message: '' };
+    for (const event of demo.events) {
+      if (stopRequested) {
+        onEvent({ type: 'stopped' });
+        break;
+      }
+      await sleep(event.type === 'llm_call' ? 650 : 300);
+      if (event.type === 'tool_result' && event.name === 'fetch_github_profile') repos = event.result.repos;
+      if (event.type === 'tool_call' && event.name === 'ask_user_to_select_repos') pickerRequest = event.args;
+      if (event.type === 'user_choice') {
+        renderReplayPicker(repos, pickerRequest.suggested, pickerRequest.message, event.selected);
+        await sleep(1200);
+        continue;
+      }
+      // In a live run the portfolio is built while the tool runs, i.e. before its result arrives.
+      if (event.type === 'tool_result' && event.name === 'build_portfolio') await onPortfolioBuilt(demo.portfolio.html, demo.portfolio.fileName);
+      onEvent(event);
+    }
+    if (lastPortfolio && !stopRequested) {
+      await sleep(900);
+      showView('portfolioView');
+    }
+  } catch (error) {
+    onEvent({ type: 'error', text: `Could not load the example run: ${error.message}` });
+  } finally {
+    replaying = false;
+    events = []; // the replay is not a log of your own run
+    $('run').disabled = false;
+    $('watchDemo').disabled = false;
+    $('stop').disabled = true;
+  }
+}
+
+$('watchDemo').addEventListener('click', watchExampleRun);
+$('watchDemoInline').addEventListener('click', watchExampleRun);
+
 function showView(viewId) {
   for (const tab of document.querySelectorAll('.tab')) {
     const active = tab.dataset.view === viewId;

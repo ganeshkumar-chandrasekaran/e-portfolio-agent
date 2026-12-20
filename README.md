@@ -2,6 +2,8 @@
 
 **Live site:** https://ganeshkumar-chandrasekaran.github.io/e-portfolio-agent/ · Built with plain JavaScript (no framework, no backend)
 
+**No API key? Try it anyway:** on the site, click **▶ Watch an example run** to see the agent's whole reasoning chain replayed step by step (LLM calls, tool calls, results, the repo picker and the finished portfolio), or open the **[📄 sample e-portfolio](https://ganeshkumar-chandrasekaran.github.io/e-portfolio-agent/demo/sample-portfolio.html)** it produced. The example uses real GitHub data; no LLM is called and no key is needed.
+
 An agentic AI **website** that builds a personal **e-portfolio** from your **GitHub projects**, your **resume** and your **LinkedIn** profile link.
 
 You give a GitHub username (no login needed) and/or upload a resume. The LLM (**Gemini, OpenAI or Claude**, your choice) then works in a loop: it calls tools, reads their results, **asks you which repositories to include**, and finally generates the portfolio page. The page shows every step: each LLM call, its reasoning, each tool call and each result.
@@ -163,6 +165,7 @@ Fork the repository, then in your fork go to **Settings → Pages → Deploy fro
 | `log.js` | Turns the run into a Markdown log |
 | `serve.mjs` | Tiny local web server with no dependencies (`--open` opens the browser) |
 | `Start Website.command`, `Start Website.bat` | Double-click launchers for macOS and Windows |
+| `demo/demo-run.js`, `demo/sample-portfolio.html` | The example run replayed by **▶ Watch an example run**, and the sample portfolio it produced |
 | `lib/` | [pdf.js](https://mozilla.github.io/pdf.js/) for reading PDF resumes |
 | `tests/test-agent.mjs` | Runs the real tools against GitHub with a scripted fake LLM |
 | `tests/test-providers.mjs` | Checks the Gemini, OpenAI and Claude request/response formats with scripted fakes |

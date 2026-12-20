@@ -16,6 +16,10 @@
       <strong>Portfolio<span>Agent</span></strong>
       <span class="sub">Agentic AI that builds your e-portfolio from GitHub, your resume and LinkedIn · <span class="privacy-pill" title="This site has no server of its own. Your browser sends each key only to the provider you pick, and the page is technically blocked from connecting anywhere else.">🔒 We never collect your API keys</span></span>
     </div>
+    <div class="try-links">
+      <button id="watchDemo" class="secondary" title="Replays a recorded run step by step. No API key needed.">▶ Watch an example run</button>
+      <a class="button-link" href="demo/sample-portfolio.html" target="_blank" rel="noopener" title="A portfolio this agent built from real GitHub data">📄 Sample e-portfolio</a>
+    </div>
     <nav class="tabs" role="tablist">
       <button id="tabAgent" class="tab active" role="tab" aria-selected="true" data-view="agentView">🧠 Agent</button>
       <button id="tabPortfolio" class="tab" role="tab" aria-selected="false" data-view="portfolioView" disabled>📄 E-portfolio <span id="readyDot" class="dot" hidden></span></button>
@@ -103,7 +107,15 @@
 
     <section class="chain-column">
       <h2>Reasoning chain</h2>
-      <ol id="chain" class="chain"><li class="empty">Steps will appear here: LLM calls, tool calls and results.</li></ol>
+      <ol id="chain" class="chain"><li class="empty">Steps will appear here: LLM calls, tool calls and results.
+        <div class="try-box">
+          <strong>No API key yet?</strong> See what the agent does first:
+          <div class="row">
+            <button id="watchDemoInline">▶ Watch an example run</button>
+            <a class="button-link" href="demo/sample-portfolio.html" target="_blank" rel="noopener">📄 Open a sample e-portfolio</a>
+          </div>
+        </div>
+      </li></ol>
     </section>
   </main>
 
