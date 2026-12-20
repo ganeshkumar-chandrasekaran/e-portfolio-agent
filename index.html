@@ -107,6 +107,13 @@
 
     <section class="chain-column">
       <h2>Reasoning chain</h2>
+      <div id="replayBar" class="replay-bar" hidden>
+        <span class="replay-tag">🎬 EXAMPLE REPLAY</span>
+        <span id="replayStatus">Recorded run, not live: no LLM is called and no API key is used.</span>
+        <span id="replayProgress" class="replay-progress"></span>
+        <button id="stopReplay" class="secondary">Stop replay</button>
+        <button id="closeReplay" hidden>Close example &amp; build your own</button>
+      </div>
       <ol id="chain" class="chain"><li class="empty">Steps will appear here: LLM calls, tool calls and results.
         <div class="try-box">
           <strong>No API key yet?</strong> See what the agent does first:
@@ -124,11 +131,15 @@
     <div class="portfolio-bar">
       <button id="backToAgent" class="secondary">← Reasoning chain</button>
       <span id="portfolioName" class="hint"></span>
-      <div class="row">
+      <div id="portfolioActions" class="row">
         <button id="openPortfolio" class="secondary">Open in new tab</button>
         <button id="downloadPortfolio" class="secondary">Download HTML</button>
         <button id="downloadPdf" title="Opens the print dialog: choose &quot;Save as PDF&quot;">Download PDF</button>
       </div>
+    </div>
+    <div id="replayRibbon" class="replay-ribbon" hidden>
+      🎬 <strong>Sample portfolio from the example replay.</strong> It isn't yours, so it can't be opened or downloaded here.
+      Close the example, add an API key and click <strong>Run agent</strong> to build and download your own.
     </div>
     <iframe id="portfolioFrame" title="Generated e-portfolio"></iframe>
   </main>

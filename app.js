@@ -359,10 +359,24 @@ function askUserToPickRepos({ repos, suggested, message }) {
 
 // ---------- Example run (no API key needed) ----------
 // Replays a recorded run from demo/demo-run.js through the same rendering as a live run.
-// No LLM is called and no key is used; the chain says so at the top.
+// It never starts the agent, never reads the key box and never contacts an LLM or the GitHub API.
+// While it is on screen ("replay mode"): a purple bar says it is a recording, the inputs are dimmed,
+// and the sample portfolio cannot be opened or downloaded.
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const INITIAL_CHAIN_HTML = $('chain').innerHTML;
+// Pause after each kind of step, in milliseconds, so the replay can be followed.
+const REPLAY_PAUSE = { llm_call: 1400, reasoning: 1300, thinking: 1300, tool_call: 1000, tool_result: 1100, final: 1500 };
 let replaying = false;
+let replayMode = false;
+let stopReplayRequested = false;
+
+function setReplayMode(on) {
+  replayMode = on;
+  document.body.classList.toggle('replay-mode', on);
+  $('replayBar').hidden = !on;
+  $('replayRibbon').hidden = !on;
+}
 
 function renderReplayPicker(repos, suggested, message, selected) {
   const item = addStep('picker', '👤 Your turn: choose repositories', `${message}\n(In this example run the user kept the suggested repositories.)`);
@@ -387,58 +401,87 @@ async function watchExampleRun() {
   // Don't start while a live run or another replay is going on.
   if (replaying || $('run').disabled) return;
   replaying = true;
-  stopRequested = false;
-  ['run', 'watchDemo', 'copyLog', 'downloadLog'].forEach((id) => { $(id).disabled = true; });
-  $('stop').disabled = false;
-  $('tabPortfolio').disabled = true;
-  $('readyDot').hidden = true;
+  stopReplayRequested = false;
   lastPortfolio = null;
   events = [];
+  $('portfolioFrame').srcdoc = '';
+  $('tabPortfolio').disabled = true;
+  $('readyDot').hidden = true;
+  $('watchDemo').disabled = true;
   showView('agentView');
+  setReplayMode(true);
+  $('stopReplay').hidden = false;
+  $('closeReplay').hidden = true;
+  $('replayStatus').textContent = 'Recorded run, not live: no LLM is called and no API key is used.';
   $('chain').innerHTML = '';
 
   try {
     const { default: demo } = await import('./demo/demo-run.js');
-    addStep('demo-banner', '▶ Example run (replay)',
-      `An example run replayed step by step, built on ${demo.recordedOn} from real GitHub data. No LLM is called and no API key is used. `
-      + 'To build your own portfolio, add a key in Settings and click Run agent.');
+    addStep('demo-banner', '🎬 Example run (replay)',
+      `An example run replayed step by step, built on ${demo.recordedOn} from real GitHub data. No LLM is called and no API key is used.`);
 
+    const total = demo.events.length;
     let repos = [];
     let pickerRequest = { suggested: [], message: '' };
-    for (const event of demo.events) {
-      if (stopRequested) {
-        onEvent({ type: 'stopped' });
-        break;
-      }
-      await sleep(event.type === 'llm_call' ? 650 : 300);
+    for (let index = 0; index < total; index += 1) {
+      const event = demo.events[index];
+      if (stopReplayRequested) break;
+      $('replayProgress').textContent = `Step ${index + 1} of ${total}`;
+
       if (event.type === 'tool_result' && event.name === 'fetch_github_profile') repos = event.result.repos;
       if (event.type === 'tool_call' && event.name === 'ask_user_to_select_repos') pickerRequest = event.args;
       if (event.type === 'user_choice') {
         renderReplayPicker(repos, pickerRequest.suggested, pickerRequest.message, event.selected);
-        await sleep(1200);
+        await sleep(3500);
         continue;
       }
       // In a live run the portfolio is built while the tool runs, i.e. before its result arrives.
       if (event.type === 'tool_result' && event.name === 'build_portfolio') await onPortfolioBuilt(demo.portfolio.html, demo.portfolio.fileName);
       onEvent(event);
+      await sleep(REPLAY_PAUSE[event.type] || 1000);
     }
-    if (lastPortfolio && !stopRequested) {
-      await sleep(900);
-      showView('portfolioView');
+
+    if (stopReplayRequested) {
+      addStep('error', '⏹ Replay stopped');
+      $('replayStatus').textContent = 'Replay stopped.';
+    } else {
+      $('replayStatus').textContent = 'Example finished. This was a recording, not a live run.';
+      if (lastPortfolio) {
+        await sleep(2000);
+        showView('portfolioView');
+      }
     }
   } catch (error) {
     onEvent({ type: 'error', text: `Could not load the example run: ${error.message}` });
   } finally {
     replaying = false;
     events = []; // the replay is not a log of your own run
-    $('run').disabled = false;
+    $('replayProgress').textContent = '';
+    $('stopReplay').hidden = true;
+    $('closeReplay').hidden = false;
     $('watchDemo').disabled = false;
-    $('stop').disabled = true;
   }
 }
 
+/** Leaves replay mode: clears the example and its sample portfolio, and brings back the normal empty page. */
+function closeExample() {
+  if (replaying) return;
+  setReplayMode(false);
+  lastPortfolio = null;
+  $('portfolioFrame').srcdoc = '';
+  $('tabPortfolio').disabled = true;
+  $('readyDot').hidden = true;
+  $('chain').innerHTML = INITIAL_CHAIN_HTML;
+  showView('agentView');
+}
+
 $('watchDemo').addEventListener('click', watchExampleRun);
-$('watchDemoInline').addEventListener('click', watchExampleRun);
+// The in-chain button is re-created whenever the chain is reset, so listen on the chain itself.
+$('chain').addEventListener('click', (event) => {
+  if (event.target.closest('#watchDemoInline')) watchExampleRun();
+});
+$('stopReplay').addEventListener('click', () => { stopReplayRequested = true; });
+$('closeReplay').addEventListener('click', closeExample);
 
 function showView(viewId) {
   for (const tab of document.querySelectorAll('.tab')) {
@@ -477,17 +520,20 @@ function downloadText(text, fileName, type) {
 }
 
 $('openPortfolio').addEventListener('click', () => {
-  if (!lastPortfolio) return;
+  if (!lastPortfolio || replayMode) return; // the example's sample portfolio is not offered for download
   const url = URL.createObjectURL(new Blob([lastPortfolio.html], { type: 'text/html' }));
   window.open(url, '_blank', 'noopener');
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
-$('downloadPortfolio').addEventListener('click', () => lastPortfolio && downloadText(lastPortfolio.html, lastPortfolio.fileName, 'text/html'));
+$('downloadPortfolio').addEventListener('click', () => {
+  if (!lastPortfolio || replayMode) return;
+  downloadText(lastPortfolio.html, lastPortfolio.fileName, 'text/html');
+});
 
 // PDF: the browser's own "Save as PDF" (print dialog) on the portfolio frame. The page has print styles for A4,
 // and the PDF keeps selectable text and clickable links. The suggested file name comes from the page title.
 $('downloadPdf').addEventListener('click', () => {
-  if (!lastPortfolio) return;
+  if (!lastPortfolio || replayMode) return;
   const frame = $('portfolioFrame').contentWindow;
   frame.focus();
   frame.print();
@@ -543,6 +589,8 @@ function showProblem(message, fieldId) {
 }
 
 $('run').addEventListener('click', async () => {
+  if (replaying) return;
+  if (replayMode) closeExample();
   document.querySelectorAll('.needs-fix').forEach((element) => element.classList.remove('needs-fix'));
 
   // Read the key straight from the field (also catches browser autofill, which fires no input event).

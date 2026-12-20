@@ -82,3 +82,17 @@ button:disabled { opacity:.45; cursor:default; }
 .try-box .row { flex-wrap:wrap; }
 .chain .demo-banner { border-left-color:#7a4fd6; background:#f6f1ff; }
 @media (max-width:860px) { .appbar { flex-wrap:wrap; } .try-links { margin-left:0; } }
+
+/* ---------- Example replay: make it unmistakable that this is a recording ---------- */
+.replay-bar { position:sticky; top:76px; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:10px; padding:10px 14px; border-radius:10px; background:#5b3fb0; color:#fff; box-shadow:0 2px 8px rgba(91,63,176,.3); }
+.replay-bar[hidden] { display:none; }
+.replay-tag { font-weight:800; letter-spacing:.06em; }
+.replay-progress { margin-left:auto; font-variant-numeric:tabular-nums; opacity:.9; }
+.replay-bar button.secondary { background:transparent; color:#fff; border-color:rgba(255,255,255,.6); }
+.replay-bar #closeReplay { background:#fff; color:#5b3fb0; }
+.replay-ribbon { margin-bottom:10px; padding:10px 14px; border:1px solid #d9c9fb; border-radius:10px; background:#f6f1ff; color:#4a2f99; }
+.replay-ribbon[hidden] { display:none; }
+.replay-mode .panel { position:relative; }
+.replay-mode .panel::after { content:"🎬 These inputs aren't used during the example replay"; position:absolute; inset:0; z-index:2; display:flex; justify-content:center; padding:140px 28px 0; text-align:center; border-radius:12px; background:rgba(246,241,255,.94); color:#5b3fb0; font-weight:700; font-size:15px; line-height:1.5; }
+.replay-mode #portfolioActions { display:none; }
+.replay-mode #portfolioFrame { outline:3px dashed #b9a3f3; outline-offset:-3px; }
