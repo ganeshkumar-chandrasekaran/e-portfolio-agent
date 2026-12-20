@@ -5,6 +5,7 @@ import { runAgent } from './agent.js';
 import { PROVIDERS, listModels } from './providers.js';
 import { createToolbox, normalizeLinkedIn } from './tools.js';
 import { eventsToMarkdown } from './log.js';
+import { PORTFOLIO_THEMES, applyAppearance } from './portfolio-template.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -355,6 +356,49 @@ function askUserToPickRepos({ repos, suggested, message }) {
 
 // ---------- Portfolio output ----------
 
+// ---------- Appearance ----------
+// App dark mode follows the system setting at start; the 🌙/☀️ button switches it. Nothing is stored.
+function setAppMode(mode) {
+  document.documentElement.dataset.appMode = mode;
+  const next = mode === 'dark' ? 'light' : 'dark';
+  $('appMode').textContent = mode === 'dark' ? '☀️' : '🌙';
+  $('appMode').title = `Switch to ${next} mode`;
+  $('appMode').setAttribute('aria-label', `Switch to ${next} mode`);
+}
+setAppMode(window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+$('appMode').addEventListener('click', () => setAppMode(document.documentElement.dataset.appMode === 'dark' ? 'light' : 'dark'));
+
+// Portfolio theme + light/dark: applied live to the preview and baked into Open / Download HTML.
+const portfolioAppearance = { theme: 'classic', mode: 'light' };
+for (const entry of PORTFOLIO_THEMES) $('portfolioTheme').append(new Option(entry.label, entry.value));
+
+function applyPortfolioAppearance() {
+  const root = $('portfolioFrame').contentDocument?.documentElement;
+  if (root) {
+    root.dataset.theme = portfolioAppearance.theme;
+    root.dataset.mode = portfolioAppearance.mode;
+  }
+  const dark = portfolioAppearance.mode === 'dark';
+  $('portfolioMode').textContent = dark ? '☀️ Light' : '🌙 Dark';
+  $('portfolioMode').setAttribute('aria-pressed', String(dark));
+  $('portfolioMode').title = `Show the portfolio in ${dark ? 'light' : 'dark'} mode`;
+}
+$('portfolioTheme').addEventListener('change', () => {
+  portfolioAppearance.theme = $('portfolioTheme').value;
+  applyPortfolioAppearance();
+});
+$('portfolioMode').addEventListener('click', () => {
+  portfolioAppearance.mode = portfolioAppearance.mode === 'dark' ? 'light' : 'dark';
+  applyPortfolioAppearance();
+});
+// A new portfolio (or the example's) loads into the frame: keep the chosen look.
+$('portfolioFrame').addEventListener('load', applyPortfolioAppearance);
+
+/** The portfolio HTML exactly as previewed (chosen theme and mode). */
+function styledPortfolioHtml() {
+  return applyAppearance(lastPortfolio.html, portfolioAppearance.theme, portfolioAppearance.mode);
+}
+
 // ---------- Views: Agent (reasoning chain) and E-portfolio ----------
 
 // ---------- Example run (no API key needed) ----------
@@ -524,13 +568,13 @@ function downloadText(text, fileName, type) {
 
 $('openPortfolio').addEventListener('click', () => {
   if (!lastPortfolio || replayMode) return; // the example's sample portfolio is not offered for download
-  const url = URL.createObjectURL(new Blob([lastPortfolio.html], { type: 'text/html' }));
+  const url = URL.createObjectURL(new Blob([styledPortfolioHtml()], { type: 'text/html' }));
   window.open(url, '_blank', 'noopener');
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
 $('downloadPortfolio').addEventListener('click', () => {
   if (!lastPortfolio || replayMode) return;
-  downloadText(lastPortfolio.html, lastPortfolio.fileName, 'text/html');
+  downloadText(styledPortfolioHtml(), lastPortfolio.fileName, 'text/html');
 });
 
 // PDF: the browser's own "Save as PDF" (print dialog) on the portfolio frame. The page has print styles for A4,

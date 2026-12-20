@@ -2,7 +2,7 @@
 
 **Live site:** https://ganeshkumar-chandrasekaran.github.io/e-portfolio-agent/ · Built with plain JavaScript (no framework, no backend)
 
-**No API key? Try it anyway:** on the site, click **▶ Watch an example run** to see the agent's whole reasoning chain replayed step by step (LLM calls, tool calls, results, the repo picker and the finished portfolio), or open the **[📄 sample e-portfolio](https://ganeshkumar-chandrasekaran.github.io/e-portfolio-agent/demo/sample-portfolio.html)** it produced. The example uses real GitHub data; no LLM is called and no key is needed.
+**No API key? Try it anyway:** on the site, click **▶ Example run** to see the agent's whole reasoning chain replayed step by step (LLM calls, tool calls, results, the repo picker and the finished portfolio), or open the **[📄 sample e-portfolio](https://ganeshkumar-chandrasekaran.github.io/e-portfolio-agent/demo/sample-portfolio.html)** it produced. The example uses real GitHub data; no LLM is called and no key is needed.
 
 An agentic AI **website** that builds a personal **e-portfolio** from your **GitHub projects**, your **resume** and your **LinkedIn** profile link.
 
@@ -11,6 +11,8 @@ You give a GitHub username (no login needed) and/or upload a resume. The LLM (**
 It is a static site: everything runs in your browser (the LLM and the GitHub API are called directly), so there's no server to deploy.
 
 The site has two views: **🧠 Agent** (inputs and the live reasoning chain) and **📄 E-portfolio** (the generated page, full width). It switches to the portfolio when the agent finishes.
+
+**Themes:** in the E-portfolio view, pick one of 5 colour themes (Classic blue, Emerald, Violet, Sunset, Slate) and light or dark. The preview changes instantly, and **Open in new tab** / **Download HTML** keep your choice (PDFs always print in light mode). The app itself has a 🌙/☀️ switch in the header, and starts in your system's light or dark setting. Neither choice is stored.
 
 ![Agent view: the agent asks you to choose repositories](docs/screenshots/01-agent-repo-picker.png)
 
@@ -91,6 +93,7 @@ Taken from a demo run on real GitHub data.
 | **4. Portfolio: profile card** with LinkedIn and GitHub | ![Profile](docs/screenshots/04-portfolio-profile.png) |
 | **5. Portfolio: projects** with dates, areas, GitHub links and live demo | ![Projects](docs/screenshots/05-portfolio-projects.png) |
 | **6. Whole portfolio page** | ![Full portfolio](docs/screenshots/06-portfolio-full.png) |
+| **7. Portfolio themes**, light and dark | ![Themes](docs/screenshots/07-portfolio-themes.png) |
 
 ## Run it
 
@@ -139,7 +142,7 @@ Fork the repository, then in your fork go to **Settings → Pages → Deploy fro
 2. Enter a GitHub username (or leave it empty if you added a GitHub token: the username is read from the token), optionally your LinkedIn URL or ID, and/or upload a resume (PDF or TXT), or paste resume text.
 3. Pick or edit a request, then click **Run agent**.
 4. When the agent asks, tick the repositories you want and click **Use selected**.
-5. When the agent finishes, the **E-portfolio** view opens. Use **Open in new tab**, **Download HTML**, or **Download PDF** (opens the print dialog: choose *Save as PDF*; the page is laid out for A4 with clickable links). **← Reasoning chain** goes back.
+5. When the agent finishes, the **E-portfolio** view opens. Choose a **Theme** and 🌙 **Dark**/☀️ **Light** if you like, then use **Open in new tab**, **Download HTML**, or **Download PDF** (opens the print dialog: choose *Save as PDF*; the page is laid out for A4 with clickable links). **← Reasoning chain** goes back.
 6. Use **Download log** / **Copy log** to save the full conversation for `logs/`.
 
 ## Privacy: we never collect your API keys
@@ -156,12 +159,13 @@ Fork the repository, then in your fork go to **Settings → Pages → Deploy fro
 
 | File | Purpose |
 |---|---|
-| `index.html`, `styles.css` | The web page |
+| `index.html`, `styles.css` | The web page (with app dark mode) |
+| `favicon.svg`, `docs/social-preview.png` | Tab icon, and the image shown when the link is shared (WhatsApp, LinkedIn…) |
 | `app.js` | UI: settings, inputs, live reasoning chain, repo picker, portfolio preview, log export |
 | `agent.js` | The LLM loop and system prompt |
 | `providers.js` | Gemini, OpenAI and Claude adapters, schema conversion, live model lists |
 | `tools.js` | The 7 tools, their schemas, LinkedIn URL normalising and export parsing |
-| `portfolio-template.js` | The e-portfolio page design |
+| `portfolio-template.js` | The e-portfolio page design and its colour themes |
 | `log.js` | Turns the run into a Markdown log |
 | `serve.mjs` | Tiny local web server with no dependencies (`--open` opens the browser) |
 | `Start Website.command`, `Start Website.bat` | Double-click launchers for macOS and Windows |
