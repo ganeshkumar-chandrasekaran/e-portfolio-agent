@@ -410,6 +410,7 @@ async function watchExampleRun() {
   $('watchDemo').disabled = true;
   showView('agentView');
   setReplayMode(true);
+  document.body.classList.add('replay-playing');
   $('stopReplay').hidden = false;
   $('closeReplay').hidden = true;
   $('replayStatus').textContent = 'Recorded run, not live: no LLM is called and no API key is used.';
@@ -443,9 +444,9 @@ async function watchExampleRun() {
 
     if (stopReplayRequested) {
       addStep('error', '⏹ Replay stopped');
-      $('replayStatus').textContent = 'Replay stopped.';
+      $('replayStatus').textContent = 'Replay stopped. Enter your own details on the left and click Run agent.';
     } else {
-      $('replayStatus').textContent = 'Example finished. This was a recording, not a live run.';
+      $('replayStatus').textContent = 'Example finished (a recording, not a live run). Enter your own details on the left and click Run agent.';
       if (lastPortfolio) {
         await sleep(2000);
         showView('portfolioView');
@@ -455,6 +456,7 @@ async function watchExampleRun() {
     onEvent({ type: 'error', text: `Could not load the example run: ${error.message}` });
   } finally {
     replaying = false;
+    document.body.classList.remove('replay-playing'); // inputs are usable again: Run agent closes the example
     events = []; // the replay is not a log of your own run
     $('replayProgress').textContent = '';
     $('stopReplay').hidden = true;
@@ -482,6 +484,7 @@ $('chain').addEventListener('click', (event) => {
 });
 $('stopReplay').addEventListener('click', () => { stopReplayRequested = true; });
 $('closeReplay').addEventListener('click', closeExample);
+$('closeReplayFromPortfolio').addEventListener('click', closeExample);
 
 function showView(viewId) {
   for (const tab of document.querySelectorAll('.tab')) {

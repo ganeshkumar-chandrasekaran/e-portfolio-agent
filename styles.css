@@ -92,7 +92,10 @@ button:disabled { opacity:.45; cursor:default; }
 .replay-bar #closeReplay { background:#fff; color:#5b3fb0; }
 .replay-ribbon { margin-bottom:10px; padding:10px 14px; border:1px solid #d9c9fb; border-radius:10px; background:#f6f1ff; color:#4a2f99; }
 .replay-ribbon[hidden] { display:none; }
-.replay-mode .panel { position:relative; }
-.replay-mode .panel::after { content:"🎬 These inputs aren't used during the example replay"; position:absolute; inset:0; z-index:2; display:flex; justify-content:center; padding:140px 28px 0; text-align:center; border-radius:12px; background:rgba(246,241,255,.94); color:#5b3fb0; font-weight:700; font-size:15px; line-height:1.5; }
+.replay-ribbon { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.replay-ribbon span { flex:1; min-width:260px; }
+.replay-ribbon button { background:#5b3fb0; }
+.replay-playing .panel { position:relative; }   /* inputs are dimmed only while the replay is playing */
+.replay-playing .panel::after { content:"🎬 These inputs aren't used during the example replay"; position:absolute; inset:0; z-index:2; display:flex; justify-content:center; padding:140px 28px 0; text-align:center; border-radius:12px; background:rgba(246,241,255,.94); color:#5b3fb0; font-weight:700; font-size:15px; line-height:1.5; }
 .replay-mode #portfolioActions { display:none; }
 .replay-mode #portfolioFrame { outline:3px dashed #b9a3f3; outline-offset:-3px; }
